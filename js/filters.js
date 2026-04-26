@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  const LS_KEY = 'samson_pubs_v1';
+  const LS_KEY = window.SITE_CONSTANTS.LS_KEY;
 
   /* ------------------------------------------------------------------ */
   /* Deduplication                                                        */

@@ -78,16 +78,10 @@
   /* Publication card                                                     */
   /* ------------------------------------------------------------------ */
 
-  const TYPE_COLOR = {
-    preprint:   'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700',
-    journal:    'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-700',
-    conference: 'bg-sky-50 dark:bg-sky-900/20 border-sky-200 dark:border-sky-700',
-    project:    'bg-violet-50 dark:bg-violet-900/20 border-violet-200 dark:border-violet-700',
-  };
-
   function pubCard(p) {
     const t     = p.type || inferType(p);
-    const color = TYPE_COLOR[t] || 'bg-white/70 dark:bg-gray-900/60';
+    const { PUB_TYPE_COLOR } = window.SITE_CONSTANTS;
+    const color = PUB_TYPE_COLOR[t] || PUB_TYPE_COLOR.default;
     return `
     <article class="card-surface ${color} p-4 sm:p-5" data-type="${t}" data-selected="${p.selected}">
       <div class="flex items-start justify-between gap-4">
@@ -168,17 +162,18 @@
     const selectedList = document.getElementById('selectedList');
     if (!pubList) return;
 
+    const { byYearDesc } = window.SITE_CONSTANTS.SORT;
     const items = PUBS
       .filter(p => activeFilter === 'all' || (p.type || inferType(p)) === activeFilter)
       .filter(p => !showOnlySelected || p.selected)
-      .sort((a, b) => (b.year || 0) - (a.year || 0));
+      .sort(byYearDesc);
 
     pubList.innerHTML = items.map(pubCard).join('');
     Array.from(pubList.children).forEach((el, i) => { el.id = items[i].id || ('pub-' + i); });
 
     const selected = PUBS
       .filter(p => p.selected)
-      .sort((a, b) => (b.year || 0) - (a.year || 0));
+      .sort(byYearDesc);
     if (selectedList) {
       selectedList.innerHTML = selected.map(p =>
         `<li>
@@ -241,7 +236,7 @@
     if (!ul) return;
     ul.innerHTML = '';
     [...window.APP.TALKS]
-      .sort((a, b) => (b.year || 0) - (a.year || 0))
+      .sort(window.SITE_CONSTANTS.SORT.byYearDesc)
       .forEach(t => {
         const li = document.createElement('li');
         li.className = 'card-surface p-5';
@@ -263,7 +258,7 @@
     if (!ul) return;
     ul.innerHTML = '';
     [...window.APP.AWARDS]
-      .sort((a, b) => (b.year || 0) - (a.year || 0))
+      .sort(window.SITE_CONSTANTS.SORT.byYearDesc)
       .forEach(a => {
         const li = document.createElement('li');
         li.className = 'card-surface p-5';
@@ -281,7 +276,7 @@
     if (!ul) return;
     ul.innerHTML = '';
     [...window.APP.PUBS]
-      .sort((a, b) => (b.year || 0) - (a.year || 0))
+      .sort(window.SITE_CONSTANTS.SORT.byYearDesc)
       .forEach(p => {
         const li      = document.createElement('li');
         const authors = Array.isArray(p.authors) ? p.authors.join(', ') : (p.authors || '');

@@ -57,8 +57,10 @@
   emailLink?.addEventListener('click', e => { e.preventDefault(); setEmail(emailLink); });
   document.getElementById('cvEmail')?.addEventListener('click', e => {
     e.preventDefault();
-    e.currentTarget.textContent = 'odansamson@gmail.com';
-    e.currentTarget.href = 'mailto:odansamson@gmail.com';
+    const { user, domain, tld } = window.SITE_CONFIG.profile.email;
+    const addr = `${user}@${domain}.${tld}`;
+    e.currentTarget.textContent = addr;
+    e.currentTarget.href = `mailto:${addr}`;
   });
 
   document.getElementById('year').textContent = new Date().getFullYear();
@@ -103,6 +105,7 @@
   /* ------------------------------------------------------------------ */
 
   document.getElementById('genOG')?.addEventListener('click', () => {
+    const { headline, subheadline, contact } = window.SITE_CONFIG.ogGen;
     const c   = document.createElement('canvas');
     c.width   = 1200; c.height = 630;
     const ctx = c.getContext('2d');
@@ -110,12 +113,9 @@
     g.addColorStop(0, '#0f1226'); g.addColorStop(1, '#393c4f');
     ctx.fillStyle = g; ctx.fillRect(0, 0, 1200, 630);
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 64px Inter, Arial, sans-serif';
-    ctx.fillText('Samson Odan', 80, 220);
-    ctx.font = '28px Inter, Arial, sans-serif';
-    ctx.fillText('Research \u2014 Complexity Science \u00b7 Consciousness \u00b7 Theory of Learning', 80, 280);
-    ctx.font = '24px Inter, Arial, sans-serif';
-    ctx.fillText('+44 7990 606 049  \u00b7  odansamson@gmail.com  \u00b7  odanson.github.io', 80, 330);
+    ctx.font = 'bold 64px Inter, Arial, sans-serif'; ctx.fillText(headline, 80, 220);
+    ctx.font = '28px Inter, Arial, sans-serif';      ctx.fillText(subheadline, 80, 280);
+    ctx.font = '24px Inter, Arial, sans-serif';      ctx.fillText(contact, 80, 330);
     const a = document.createElement('a');
     a.download = 'og-image.png'; a.href = c.toDataURL('image/png'); a.click();
     alert('Saved og-image.png. Add it to the repo root and wire your meta tags to it.');

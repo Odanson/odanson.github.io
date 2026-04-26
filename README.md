@@ -3,34 +3,104 @@
 Personal research website built with plain HTML + Tailwind.
 
 ## Quick start
-- Open `index.html` locally in a browser (no build step).
-- Dark mode toggle persists via `localStorage`.
-- Sidebar is sticky on desktop, off‑canvas on mobile.
 
-## Structure
-- `index.html` — all content + JS for rendering sections.
-- `Samson_Odan_CV.pdf` — downloadable CV.
-- `portrait.jpg` — avatar (~400×400 recommended).
-- Favicons: `favicon.ico`, `favicon-192.png`, `favicon-512.png`, `apple-touch-icon.png`.
-- Optional `pubs.json` — extra publications merged into the page at runtime.
+Open `index.html` directly in a browser, or serve locally:
 
-## Publications
-- Two “built‑in” items are defined in `index.html` under `let PUBS = [...]`.
-- At load, the site merges:
-  1. Built‑ins,
-  2. `pubs.json` (if present),
-  3. Any items stored in `localStorage` (from the admin importer).
-- Use `?admin` locally to show the BibTeX import box (hidden on production):
-  - Drag‑drop a `.bib` file to import.
-  - **Export** merges via the “Export pubs.json” button.
-  - **Clear local** resets `localStorage` to defaults + file pubs.
+```bash
+python3 -m http.server 8000
+```
 
-## Favicons
-Generated with ImageMagick from a square PNG. Links are wired in `<head>`.
+Dark mode toggle persists via `localStorage`. Sidebar is sticky on desktop, off-canvas on mobile.
 
-## Social/SEO
-Open Graph + Twitter Card meta, canonical URL, person JSON‑LD, and per‑item pubs JSON‑LD.
+## File structure
+
+```
+index.html              # HTML shell — loads data + js/ modules; no inline logic
+data/
+  site-data.js          # All content: PUBS, EXPERIENCE, TALKS, AWARDS, EXTRACURRICULAR
+  config.js             # Profile, social links, supervisor links, site/SEO metadata
+  constants.js          # Shared labels, type→colour map, sort helpers, LS key
+js/
+  theme.js              # Dark mode apply/persist (auto-runs on load) + wireToggle()
+  render.js             # Section renderers and card/badge helpers; reads window.APP
+  filters.js            # Publication filtering, BibTeX import, localStorage
+  main.js               # Bootstrap: sets window.APP, wires events, kicks off renders
+```
+
+Static assets: `Samson_Odan_CV.pdf`, `portrait.jpg`, favicons, `og-image.png`.
+
+## Editing content
+
+**All content lives in `data/site-data.js`.** The HTML sections are empty shells populated by JS at load time. `data/config.js` holds profile metadata (name, email, social links, supervisors) used across modules.
+
+## Data schemas
+
+### Publication (`PUBS`)
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `id` | string | ✓ | Unique slug; used as anchor `#id` |
+| `title` | string | ✓ | |
+| `year` | number | ✓ | |
+| `authors` | string[] | | `"Last, First"` format; `(Supervisor)` stripped in display |
+| `venue` | string | | Journal / conference / publisher name |
+| `type` | string | | `"preprint"` \| `"journal"` \| `"conference"` \| `"project"` — inferred from venue if absent |
+| `doi` | string | | Bare DOI (no `https://doi.org/` prefix) |
+| `arxiv` | string | | arXiv ID only (e.g. `2409.16958`) |
+| `pdf` | string | | Direct PDF URL |
+| `code` | string | | Repository URL |
+| `selected` | boolean | | Appears in "Selected Works" sidebar list |
+| `bibtex` | string | | Raw BibTeX; exposed via "Copy" button |
+
+### Experience (`EXPERIENCE`)
+
+| Field | Type | Required |
+|---|---|---|
+| `org` | string | ✓ |
+| `role` | string | ✓ |
+| `years` | string | ✓ | e.g. `"09/2025–Present"` |
+| `bullets` | string[] | |
+| `tags` | string[] | |
+
+### Talk (`TALKS`)
+
+| Field | Type | Required |
+|---|---|---|
+| `title` | string | ✓ |
+| `year` | number | ✓ |
+| `venue` | string | |
+| `type` | string | | `"Poster"` \| `"Talk"` |
+| `link` | string | | Materials URL |
+
+### Award (`AWARDS`)
+
+| Field | Type | Required |
+|---|---|---|
+| `name` | string | ✓ |
+| `year` | number | ✓ |
+| `issuer` | string | |
+
+### Extracurricular (`EXTRACURRICULAR`)
+
+| Field | Type | Required |
+|---|---|---|
+| `name` | string | ✓ |
+| `place` | string | |
+| `years` | string | |
+
+## Publications pipeline
+
+At page load, publications are merged from three sources (in order) and deduplicated:
+
+1. `PUBS` in `data/site-data.js` (always present)
+2. `pubs.json` at the repo root (fetched at runtime; optional)
+3. `localStorage` under key `samson_pubs_v1` (populated via the admin BibTeX importer)
+
+Deduplication key: DOI → arXiv ID → `id` field → `title|year`. The richer record wins.
+
+**`?admin` flag** (localhost or `?admin` in URL) reveals the drag-and-drop BibTeX import UI. Use "Export pubs.json" to save a merged `pubs.json`, then commit it to the repo.
 
 ## Deploy
-Push to `main`; GitHub Pages serves from the repo.
-Hard‑refresh to bust caches (Cmd/Ctrl+Shift+R).
+
+Push to `main`; GitHub Pages serves from the repo root.  
+Hard-refresh to bust caches: `Cmd/Ctrl + Shift + R`.
