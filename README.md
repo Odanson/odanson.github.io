@@ -1,6 +1,6 @@
 # odanson.github.io — Samson Odan
 
-Personal research website built with plain HTML + Tailwind.
+Personal research website built with plain HTML + Tailwind. No build step, no framework, no package manager.
 
 ## Quick start
 
@@ -25,13 +25,81 @@ js/
   render.js             # Section renderers and card/badge helpers; reads window.APP
   filters.js            # Publication filtering, BibTeX import, localStorage
   main.js               # Bootstrap: sets window.APP, wires events, kicks off renders
+.github/workflows/
+  ci.yml                # HTML validation (htmlhint), link check (lychee), a11y (pa11y)
 ```
 
 Static assets: `Samson_Odan_CV.pdf`, `portrait.jpg`, favicons, `og-image.png`.
 
 ## Editing content
 
-**All content lives in `data/site-data.js`.** The HTML sections are empty shells populated by JS at load time. `data/config.js` holds profile metadata (name, email, social links, supervisors) used across modules.
+**All content lives in `data/site-data.js`.** The HTML sections are empty shells populated by JS at load time. `data/config.js` holds profile metadata (name, email, social links, supervisors) used across modules — change it there and all views reflect it.
+
+`data/site-data.js` validates required fields on load and logs `console.warn` for any missing ones (never crashes the page).
+
+## Architecture
+
+### Module globals
+
+Scripts communicate through three window-scoped objects set at boot:
+
+| Global | Set by | Consumed by |
+|---|---|---|
+| `window.SITE_DATA` | `data/site-data.js` | `main.js` |
+| `window.SITE_CONFIG` | `data/config.js` | `main.js` |
+| `window.SITE_CONSTANTS` | `data/constants.js` | `render.js`, `filters.js` |
+| `window.APP` | `main.js` | `render.js`, `filters.js` |
+| `window.Render` | `render.js` | `filters.js`, `main.js` |
+| `window.Filters` | `filters.js` | `main.js` |
+| `window.Theme` | `theme.js` | `main.js` |
+
+Load order in `index.html`: `site-data.js` → `config.js` → `constants.js` → `theme.js` → `render.js` → `filters.js` → `main.js`.
+
+### Design principles
+
+- **Single source of truth** — all content is structured objects in `data/site-data.js`; the HTML is intentionally empty. Every rendered section derives from the same data, so there is no duplication between the CV, cards, and JSON-LD.
+- **Progressive enhancement** — without JS the semantic HTML is still readable. JS layers in filtering, theme toggle, and animations.
+- **Component-driven rendering** — render functions return HTML strings and are reused across sections. Style changes happen in one place.
+- **Config-driven metadata** — `data/config.js` centralises profile name, email, social links, and OG text. `data/constants.js` centralises tag colours, labels, and the localStorage key so they never drift out of sync across modules.
+- **Pure filters** — filter functions take an array and return a new array; they never mutate `window.APP` directly except through the designated setters in `filters.js`.
+
+### CSS
+
+Tailwind CSS is loaded from CDN. The config (dark mode class strategy, custom `ink` colour palette, Inter font stack) is inlined in a `<script>` block in `<head>` — there is no `tailwind.config.js` on disk.
+
+Custom utility classes are defined in the `<style>` block in `<head>`:
+
+| Class | Purpose |
+|---|---|
+| `card-surface` | Card with frosted-glass border, hover lift, dark-mode variant |
+| `chip` | Pill/tag span |
+| `section-title` | Responsive heading size (1.5rem → 1.875rem) |
+| `linkish` | Underline with indigo colour on hover |
+| `drop-active` | Drag-over state for the BibTeX drop zone |
+
+Dark mode is `class`-based (`html.dark`), toggled by `theme.js` and persisted in `localStorage`.
+
+### Key JS behaviours
+
+- **Email obfuscation** — email links carry `data-user`/`data-domain`/`data-tld` attributes and are assembled into a `mailto:` href only on click, keeping the address out of the HTML source.
+- **Print CV** — opens `Samson_Odan_CV.pdf` in a helper tab with a persistent print bar and triggers `window.print()` automatically.
+- **OG image generator** — the "Generate social image" button uses `<canvas>` to draw and download `og-image.png` locally; text comes from `data/config.js` (`ogGen`).
+- **Publication alignment** — `alignPubsWithSelected()` dynamically sets `margin-top` on `#pubList` so the first publication card aligns with the top of the "Selected Works" card in the sidebar.
+
+## Conventions
+
+### Naming
+
+- Data objects: `SCREAMING_SNAKE_CASE` (`PUBS`, `SITE_DATA`)
+- Functions: `camelCase` (`renderPublicationCard`, `filterPubsByTag`)
+- CSS classes: `kebab-case` (`.pub-filter`, `.card-surface`)
+- Data properties: `camelCase` (`startDate`, `isActive`)
+
+### Code style
+
+- Use `?.` and `??` throughout; never assume data fields are present.
+- Validation failures → `console.warn`; never throw or crash the page.
+- Mobile-first CSS: base styles target 360–430 px, expand upward. Touch targets ≥ 44 × 44 px.
 
 ## Data schemas
 
@@ -54,39 +122,39 @@ Static assets: `Samson_Odan_CV.pdf`, `portrait.jpg`, favicons, `og-image.png`.
 
 ### Experience (`EXPERIENCE`)
 
-| Field | Type | Required |
-|---|---|---|
-| `org` | string | ✓ |
-| `role` | string | ✓ |
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `org` | string | ✓ | |
+| `role` | string | ✓ | |
 | `years` | string | ✓ | e.g. `"09/2025–Present"` |
-| `bullets` | string[] | |
-| `tags` | string[] | |
+| `bullets` | string[] | | |
+| `tags` | string[] | | |
 
 ### Talk (`TALKS`)
 
-| Field | Type | Required |
-|---|---|---|
-| `title` | string | ✓ |
-| `year` | number | ✓ |
-| `venue` | string | |
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `title` | string | ✓ | |
+| `year` | number | ✓ | |
+| `venue` | string | | |
 | `type` | string | | `"Poster"` \| `"Talk"` |
 | `link` | string | | Materials URL |
 
 ### Award (`AWARDS`)
 
-| Field | Type | Required |
-|---|---|---|
-| `name` | string | ✓ |
-| `year` | number | ✓ |
-| `issuer` | string | |
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `name` | string | ✓ | |
+| `year` | number | ✓ | |
+| `issuer` | string | | |
 
 ### Extracurricular (`EXTRACURRICULAR`)
 
-| Field | Type | Required |
-|---|---|---|
-| `name` | string | ✓ |
-| `place` | string | |
-| `years` | string | |
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `name` | string | ✓ | |
+| `place` | string | | |
+| `years` | string | | |
 
 ## Publications pipeline
 
