@@ -242,7 +242,7 @@
         li.className = 'card-surface p-5';
         li.innerHTML = `
           <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <h4 class="font-medium leading-snug">${t.title}</h4>
+            <h3 class="font-medium leading-snug">${t.title}</h3>
             <span class="text-xs text-ink-500 dark:text-ink-300">${t.type || ''}</span>
           </div>
           <p class="mt-1 text-sm text-ink-600 dark:text-ink-300">
@@ -263,7 +263,7 @@
         const li = document.createElement('li');
         li.className = 'card-surface p-5';
         li.innerHTML = `
-          <h4 class="font-medium">${a.name}</h4>
+          <h3 class="font-medium">${a.name}</h3>
           <p class="mt-1 text-sm text-ink-600 dark:text-ink-300">
             ${a.issuer || ''} ${a.year ? `· ${a.year}` : ''}
           </p>`;

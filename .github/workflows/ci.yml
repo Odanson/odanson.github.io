@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ── HTML validation ────────────────────────────────────────────────────────
+  html-validate:
+    name: HTML validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install htmlhint
+        run: npm install -g htmlhint
+
+      - name: Lint index.html
+        run: htmlhint index.html --config .htmlhintrc.json
+
+  # ── Link check ────────────────────────────────────────────────────────────
+  link-check:
+    name: Link check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          # Check all links in HTML files; ignore localhost and fragment-only links
+          args: >
+            --exclude-loopback
+            --exclude '^#'
+            --exclude 'mailto:'
+            --exclude 'fonts\.googleapis\.com'
+            --exclude 'cdn\.tailwindcss\.com'
+            --timeout 20
+            --max-retries 3
+            '**/*.html'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ── Accessibility audit ───────────────────────────────────────────────────
+  accessibility:
+    name: Accessibility (pa11y)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install -g pa11y serve
+
+      - name: Serve site
+        run: serve . -l 8080 &
+
+      - name: Wait for server
+        run: npx wait-on http://localhost:8080 --timeout 15000
+
+      - name: Run pa11y (WCAG 2.1 AA)
+        run: >
+          pa11y http://localhost:8080
+          --standard WCAG2AA
+          --ignore "WCAG2AA.Principle1.Guideline1_4.1_4_3.G18.Fail"
+          --reporter cli

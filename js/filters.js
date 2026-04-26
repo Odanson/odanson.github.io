@@ -176,7 +176,9 @@
     const toggleBtn = document.getElementById('toggleSelected');
     toggleBtn?.addEventListener('click', () => {
       window.APP.filterState.showOnlySelected = !window.APP.filterState.showOnlySelected;
-      toggleBtn.textContent = window.APP.filterState.showOnlySelected ? 'Show All' : 'Show Only';
+      const active = window.APP.filterState.showOnlySelected;
+      toggleBtn.textContent = active ? 'Show All' : 'Show Only';
+      toggleBtn.setAttribute('aria-pressed', String(active));
       window.Render.renderPubs();
     });
 
