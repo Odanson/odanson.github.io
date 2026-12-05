@@ -169,6 +169,12 @@
   ];
 
   const EXTRACURRICULAR = [
+    {
+      name: "Co-founder and Organiser, Consciousness Journal Club",
+      years: "2026–Present",
+      place: "Leipzig, Germany",
+      linkedin: "https://www.linkedin.com/company/consciousness-journal-club/"
+    },
     { name: "Member, Mediterranean Society for Consciousness Science (MESEC)", years: "2024–Present", place: "Corsica, France" },
     { name: "Founding Member, Consciousness Society Sussex", years: "2024–Present", place: "University of Sussex, Brighton, UK" }
   ];

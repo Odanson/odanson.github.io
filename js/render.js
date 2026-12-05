@@ -310,7 +310,8 @@
         <h4 class="font-medium">${e.name}</h4>
         <p class="mt-1 text-sm text-ink-600 dark:text-ink-300">
           ${e.place}${e.years ? ' · ' + e.years : ''}
-        </p>`;
+        </p>
+        ${e.linkedin ? '<div class="mt-2">' + linkBadge('LinkedIn', e.linkedin) + '</div>' : ''}`;
       ul.appendChild(li);
     });
   }
