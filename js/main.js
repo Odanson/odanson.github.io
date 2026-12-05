@@ -71,7 +71,7 @@
 
   document.getElementById('printCV')?.addEventListener('click', e => {
     e.preventDefault();
-    const pdfUrl = 'Samson_Odan_CV.pdf';
+    const pdfUrl = document.getElementById('downloadCV').href;
     const w = window.open('', '_blank');
     if (!w) { window.location.href = pdfUrl; return; }
     w.document.write(`<!doctype html>
